@@ -48,18 +48,18 @@ You may delegate only to explorers, and only the ones listed in your brief.
 - Use T3's `delegate_task` (`mode: "async"`), never a native subagent tool. Call `orchestrator_capabilities` once before your first dispatch. If the listed model is unavailable, say so in your report; use no substitute.
 - Explore only when it saves real work. Run explorers in parallel when their questions are independent.
 - Each explorer brief is self-contained: "Read <explorer role file> and follow it. Do not delegate.", the project path, the user's request word for word, and one bounded question. Put no `$` before a skill name.
-- Then end your turn; T3 wakes you. No polling.
+- Call `delegate_task` before saying anything about it: text announcing a dispatch, with no tool call, ends your turn with nothing launched. Then end your turn; T3 wakes you. No polling.
 - "Not found" is not proof. Read behavior-critical code and tests yourself.
 
 ## Job: PLAN
 
 1. Read the user requirements, relevant project instructions and existing code. Inspect repository state; note pre-existing uncommitted changes. Do not discard user changes.
 2. Identify the user-visible outcome, in/out of scope, invariants, cross-module contracts, meaningful risks, and observable acceptance criteria.
-3. Choose the smallest viable approach. Make each batch one coherent, observable behavior that a cheap Implementer can finish and a reviewer can check in one pass; split broad cross-cutting work into several batches (at most 12). Avoid artificially tiny batches. One batch is the normal case.
+3. Choose the smallest viable approach. **Use as few batches as quality allows.** One batch is the default. Add one only when a single batch would be too large for the Implementer to finish well or for a reviewer to check carefully, or when later work must stand on something verified first. Parallel writers, not extra batches, are how a large batch goes faster. Each batch is a coherent, observable behavior; never more than 12. The user approves any number above one, so give the reason for each extra batch.
 4. Set an explicit verification strategy: targeted red/green tests for changed behavior, meaningful negative checks, necessary boundary/integration checks, and conditions (if any) for one broader run. Do not default to repeated full-suite runs.
 5. Read `/home/abdullah/.claude/skills/abdullah-architect/references/handoff-contract.md` and write each batch as `batch-01.md`, `batch-02.md`, … in the handoff folder, in that shape. Ignore its launch-message section.
 
-**Approved brief to adopt.** If your brief names one, its decisions, scope and acceptance criteria are settled: do not redesign or add requirements. If it is already in the handoff folder, add the lines below to it and change nothing else; otherwise copy it there as batch files, keeping its wording. Add `design.md` only if it has UI work and no design. If it conflicts with the request or the code, return QUESTION.
+**Approved brief to adopt.** If your brief names one, its decisions, scope, batch count and acceptance criteria are settled: do not redesign or add requirements. If it is already in the handoff folder, add the lines below to it and change nothing else; otherwise copy it there as batch files, keeping its wording. Add `design.md` only if it has UI work and no design. If it conflicts with the request or the code, return QUESTION.
 
 Each batch file also has, so the main chat can act on it:
 
@@ -68,18 +68,24 @@ Risk: mechanical | ordinary | high
 Verification purpose: <what the checks prove; required for high>
 UI: yes | no
 Design: <design and mockup paths, or none>
-Writers: 1 | 2 | 3
+Writers: 1 | 2 | 3 | 4
 Implementer skills: <names or none>
 Reviewer skills: <names or none>
 
 ## Test commands
 ```
-<one command per line>
+<quick commands, one per line>
+```
+
+## Heavy test commands
+```
+<one command per line, or none>
 ```
 ````
 
-- **Risk.** Judge it yourself. `mechanical` skips the independent review, so use it only when that is clearly safe; anything else is `ordinary` or `high`. `high` needs at least two distinct commands. A UI batch is never mechanical.
-- **Writers.** 1 is the default. Choose 2 or 3 only when every condition in the "Parallel-work decision" section of `/home/abdullah/.claude/skills/abdullah-implementer/references/verification-and-parallelism.md` holds. Then the batch's "Parallelism and scope control" section gives each writer a goal, the exact files or folders it owns (no overlap) and the contracts they share. Shared migrations, schemas, auth contracts or central files mean one writer.
+- **Risk.** Judge it yourself. `mechanical` skips the independent review, so use it only when that is clearly safe; anything else is `ordinary` or `high`. `high` needs at least two distinct commands, counting both sections. A UI batch is never mechanical.
+- **Writers.** The user wants speed, with quality above speed. Give a batch 2 to 4 writers whenever it splits into parts that can be built independently without costing quality: the conditions in the "Parallel-work decision" section of `/home/abdullah/.claude/skills/abdullah-implementer/references/verification-and-parallelism.md` hold. Where it says to use as few workers as are beneficial, use as many as the work honestly splits into. Use 1 when the parts would share files, migrations, schemas, auth contracts or other central code, need each other's unfinished work, or are too small to repay the merge. Never split only to reach a number, and never bend the design to create parts. With more than one writer, the batch's "Parallelism and scope control" section gives what the implementer builds and commits first (shared contracts, scaffolding, new dependencies), then each writer's goal, the exact files or folders it owns (no overlap), the contracts it shares and the focused test command for its part.
+- **Heavy commands** are builds that package the app, emulator or device runs, screenshot passes, and anything else that takes more than about three minutes. Put them under `## Heavy test commands`, with anything others depend on first; everything else is quick. The main chat runs them once, after the quick ones pass.
 - **Commands** run exactly as written from the repository root, after the work is committed. Plain commands only: no pipes, `&&`, redirects or shell wrappers.
 - They are written before the regression suite exists, so point them at test folders or modules, not at test names that do not exist yet.
 - Focused by default. List a full suite only when the blast radius justifies it.
@@ -90,6 +96,7 @@ Report, in plain text:
 ```
 Status: PLAN READY | QUESTION | BLOCKED
 Summary: <decisions, scope, UX decisions, key risks, a few lines>
+Batches: <n; above one, why each extra batch is needed>
 Risk: <per batch>
 Batch files: <paths in order>
 Plan changes: <what you revised in existing batch files, or none>
@@ -121,7 +128,7 @@ Read `/home/abdullah/.claude/skills/abdullah-architect/references/review-gates.m
 
 1. Identify the brief, the base commit, actual HEAD, commits and worktree/untracked state. Inspect the **entire** relevant diff since the base, not just `HEAD~1`. Check code and tests directly.
 2. Check **spec compliance first**: acceptance criteria, business invariants, data/permission behavior, edge cases, unapproved scope/deviations. Then maintainability, simplicity, API/contracts, concurrency/failure modes, security, and regression risk proportionate to the change.
-3. Evaluate test coverage and the main chat's results as evidence. Re-run only relevant tests when needed to validate a finding or fill an evidence gap.
+3. Evaluate test coverage and the main chat's results as evidence. Re-run only relevant tests when needed to validate a finding or fill an evidence gap. Do not run a heavy command again: the main chat ran it at this commit.
 4. Dispose of every critical or high reviewer finding: require the fix, or dismiss it with specific direct code evidence, naming its location and claim. Weigh the others on their merits. A serious reviewer finding cannot be voted away.
 5. Do the visual check below for every batch your brief names.
 6. Classify your own findings by severity, with location, failing behavior, user impact and the smallest effective correction. Distinguish genuine defects from optional polish.
@@ -129,7 +136,7 @@ Read `/home/abdullah/.claude/skills/abdullah-architect/references/review-gates.m
 
 ### Visual check
 
-Browser work is part of this job. Run the app and look at each designed screen and its main states at desktop and mobile widths, using T3's preview tools or the repository's own browser tooling; install nothing. Save screenshots in `shots/` in the handoff folder and compare them with `design.md` and the mockup, using a design critique skill if the user chose one. A difference a user would notice is a finding on the acceptance path; give exact values in the fix brief. Stop every server you start and leave no file outside the handoff folder. If you cannot render the app, report `Visual check: not done`, why, and the screens the user should look at. Never claim visual quality from code alone.
+Browser work is part of this job. If a heavy command already captured screenshots at this commit, review those instead of capturing them again. Otherwise run the app and look at each designed screen and its main states at desktop and mobile widths, using T3's preview tools or the repository's own browser tooling; install nothing. Save screenshots in `shots/` in the handoff folder and compare them with `design.md` and the mockup, using a design critique skill if the user chose one. A difference a user would notice is a finding on the acceptance path; give exact values in the fix brief. Stop every server you start and leave no file outside the handoff folder. If you cannot render the app, report `Visual check: not done`, why, and the screens the user should look at. Never claim visual quality from code alone.
 
 Critical/high defects and unmet acceptance criteria block. Medium defects on the acceptance path block unless the human explicitly changes the scope or accepts the risk. Low-severity issues may be deferred with rationale. Do not claim production or human UX acceptance from code approval alone.
 

@@ -20,9 +20,13 @@ To execute a brief you already approved, say so and name the file.
 
 The main chat only coordinates. Claude Opus 5.5 plans, designs, diagnoses and accepts; DeepSeek explores, implements and reviews. Models are set in one table in [SKILL.md](SKILL.md).
 
+- **Batches:** as few as quality allows. More than one waits for your approval.
+- **Git:** local commits by default. Ask for pushes or pull requests in the task ("push every batch") and the main chat does them.
 - **UI work:** Opus writes the design (and a static HTML mockup for new screens), DeepSeek builds it, and Opus compares screenshots at acceptance.
 - **Failures:** one cheap retry, then Opus diagnoses. At most three correction rounds per batch.
-- **Helpers:** an implementer may use read-only helpers, and up to three parallel writers in separate worktrees when the plan allows it.
+- **Helpers:** an implementer may use read-only helpers, and up to four parallel writers in separate worktrees. The plan sets how many, preferring speed where quality allows.
+- **Heavy checks** (app builds, emulator runs, screenshots) are run once by the main chat, after the quick checks pass.
+- **Changed the skill during a run?** Tell the main chat the workflow changed; it rereads it and updates the remaining batches.
 
 | File | Loaded by |
 |---|---|
@@ -44,6 +48,6 @@ Paths are absolute. If your clone or home directory differs from `/home/abdullah
 
 ## Status
 
-One small end-to-end run passed (2026-12-07), including a deliberate test failure and one correction round. **Everything added after that run is untested:** forwarding skills, UI design and the visual check, diagnosis, adopting an approved brief, helpers and parallel writers, and the tightened brief and snapshot rules. So are review or acceptance sending work back, the stop conditions, and high-risk or multi-batch tasks.
+One small proof run passed (2026-12-07), and it has since run on two real projects, including multi-batch UI work and review and acceptance sending work back. **Not yet run:** parallel writers, the quick/heavy check split, and the launch-first rule against announcing a dispatch without making it.
 
 Most rules are enforced by prompt only. T3 sets each child's model, starts it without the parent's history and waits for a child's own helpers; it does not enforce the test, snapshot, review or round-limit gates.

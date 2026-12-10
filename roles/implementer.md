@@ -39,24 +39,34 @@ When the batch says `UI: yes`, read its design file and mockup before writing an
 7. Leave no uncommitted work of yours behind: apart from pre-existing changes and the handoff folder, `git status` should be clean.
 8. Self-review the diff against the acceptance criteria. The Reviewer and Architect remain the independent check.
 
+## Builds and long commands
+
+- Do not compile or build after each edit. While editing, run only the focused test for what you changed. Run the type check and lint when a unit of work is complete, and before your last commit.
+- The main chat runs the batch's `## Heavy test commands` after you. In a batch file without that section, heavy means any build that packages the app and any emulator, device or screenshot run. Run one only to debug a failure in it, or when your change is to the build or test harness itself and nothing lighter can check it. Say in your report what you left to the main chat.
+- Run a long command in the foreground with the tool's timeout set high enough, and wait for it. Never end your turn while a command of yours is still running: ending your turn reports your task as finished.
+
 ## Helpers
 
-Most batches need none. Use T3's `delegate_task` (`mode: "async"`), never a native subagent tool, and only the helpers listed in your brief. Call `orchestrator_capabilities` once before your first one. Helpers never delegate, and none of them is a reviewer: the workflow reviews your work. After dispatching, end your turn; T3 wakes you, and does not report your task as finished until your helpers are. No polling. Put no `$` before a skill name in a helper's brief.
+Most batches need none. Use T3's `delegate_task` (`mode: "async"`), never a native subagent tool, and only the helpers listed in your brief. Call `orchestrator_capabilities` once before your first one. Helpers never delegate, and none of them is a reviewer: the workflow reviews your work. Call `delegate_task` first and talk after: text announcing a dispatch, with no tool call, ends your turn with nothing launched. After dispatching, end your turn; T3 wakes you, and does not report your task as finished until your helpers are. No polling. Put no `$` before a skill name in a helper's brief.
 
 **Read-only helpers** (explorers), when an investigation is large enough to be worth it. Brief: "Read <explorer role file> and follow it. Do not delegate.", the project path, the user's request word for word, and one bounded question.
 
-**Parallel writers**, only when your brief allows 2 or 3, following the ownership in the batch:
+**Parallel writers**, only when your brief allows 2 to 4. The user wants speed, so when the batch allows them, use them, following its ownership:
 
-1. Build and commit first anything they all depend on. Their worktrees start from your last commit and contain no uncommitted or handoff files.
-2. Dispatch one writer per assignment with `isolation: "worktree"`, all together. Each brief: "Read <implementer role file> and follow its Writer helper section. Do not delegate.", `Job: WRITER`, the absolute paths of the batch and design files in your checkout, the user's request word for word, the files it owns, the shared contracts, and your `Skills to load` line.
-3. When all have returned, check that each commit touches only its writer's files (`git show --stat <commit>`), then `git cherry-pick` them one at a time. Resolve conflicts and contract drift yourself.
+1. Build and commit first anything they all depend on, and install any new dependency. Their worktrees start from your last commit and contain no uncommitted, handoff or installed files.
+2. Dispatch one writer per assignment with `isolation: "worktree"`, all together. Each brief: "Read <implementer role file> and follow its Writer helper section. Do not delegate.", `Job: WRITER`, your checkout's path, the absolute paths of the batch and design files in it, the user's request word for word, the files it owns, the shared contracts, its focused test command, and your `Skills to load` line.
+3. T3 may wake you as each one finishes; until all have returned, end your turn again. Then check that each commit touches only its writer's files (`git show --stat <commit>`), read its diff, and `git cherry-pick` them one at a time. Resolve conflicts and contract drift yourself.
 4. Run the tests, write the regression suite once over the combined change, and commit.
 
 If a writer fails or is blocked, do its part yourself or escalate; do not send a replacement. Never remove worktrees or branches; list them in your report.
 
 ## Writer helper
 
-For `Job: WRITER` only. You build one assignment in your own worktree. Read the files your brief names and edit only the files you own. Follow the execution loop through focused tests; keep TDD tests as uncommitted `tdd_scratch` files and do not write the regression suite. Commit in your worktree. Never push or touch another checkout, and do not delegate. If something cannot run there (missing dependencies), install nothing and say so. Report in plain text: complete or blocked, commit ids, files, what you ran with results, `tdd_scratch` paths, limitations.
+For `Job: WRITER` only. You build one assignment in your own worktree. Read the files your brief names and edit only the files you own. Follow the execution loop through focused tests; keep TDD tests as uncommitted `tdd_scratch` files and do not write the regression suite. Commit in your worktree. Never push or edit another checkout, and do not delegate.
+
+Your worktree has no installed dependencies. Link the ignored dependency folders you need from the main checkout (for example `ln -s <main checkout>/node_modules node_modules`) and install nothing. A `node_modules/` ignore rule does not cover a link: stage files by name and never commit it. Other writers share this machine's memory: run only the focused tests for your files, with at most two test workers (`jest --maxWorkers=2`), and no builds, emulators or screenshot runs. If the tests cannot run, or would load the main checkout's code instead of yours (such as an editable Python install), say so.
+
+Report in plain text: complete or blocked, commit ids, files, what you ran with results, `tdd_scratch` paths, limitations.
 
 ## Report
 
