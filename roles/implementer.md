@@ -43,7 +43,18 @@ When the batch says `UI: yes`, read its design file and mockup before writing an
 
 - Do not compile or build after each edit. While editing, run only the focused test for what you changed. Run the type check and lint when a unit of work is complete, and before your last commit.
 - The main chat runs the batch's `## Heavy test commands` after you. In a batch file without that section, heavy means any build that packages the app and any emulator, device or screenshot run. Run one only to debug a failure in it, or when your change is to the build or test harness itself and nothing lighter can check it. Say in your report what you left to the main chat.
-- Run a long command in the foreground with the tool's timeout set high enough, and wait for it. Never end your turn while a command of yours is still running: ending your turn reports your task as finished.
+- Run builds, tests and device runs in the foreground with the tool's timeout set high enough, and wait. **Never use your shell tool's background option, `&` or `nohup` for them**: the result can arrive after your task is over and wake you again. The one exception is a server a check needs, which you stop before your report.
+- Never end your turn while anything you started is still running: ending your turn reports your task as finished.
+- **Touch only your own runs.** Never stop, kill or remove a process or container you did not start. Before a build or device run, do the run check below; if one is already going and you did not start it, do not start another: say so in your report.
+
+```bash
+for p in /proc/[0-9]*; do case "$(readlink $p/cwd 2>/dev/null)" in "<project root>"*) ps -o pid=,lstart=,args= -p ${p#/proc/} | cut -c1-200;; esac; done
+docker ps -q | xargs -r docker inspect --format '{{.Name}} {{.State.StartedAt}} {{range .Mounts}}{{.Source}} {{end}}' | grep -F "<project root>"
+```
+
+## If you are woken again
+
+A "server restarted" or "continue where you left off" notice, or a `<background-result>` for a command from an earlier turn, can reach you hours later, after someone else has taken over your task, even though nothing tells you so. Only then, before doing anything else, look at `git log`, the handoff folder and the run check. You have been replaced if any of these is true: HEAD has a commit since you started that you did not make; the handoff folder has a fix brief for your batch written after you started; a build or device run you did not start is going; or you already gave your final report. Then run nothing, stop nothing, answer `Status: IMPLEMENTATION INCOMPLETE` with one line saying what you saw, and end your turn.
 
 ## Helpers
 

@@ -26,6 +26,7 @@ The main chat only coordinates. Claude Opus 5.5 plans, designs, diagnoses and ac
 - **Failures:** one cheap retry, then Opus diagnoses. At most three correction rounds per batch.
 - **Helpers:** an implementer may use read-only helpers, and up to four parallel writers in separate worktrees. The plan sets how many, preferring speed where quality allows.
 - **Heavy checks** (app builds, emulator runs, screenshots) are run once by the main chat, after the quick checks pass.
+- **No stray runs:** agents run builds and device checks in the foreground, touch only processes they started, and stop if someone else has taken over their task.
 - **Changed the skill during a run?** Tell the main chat the workflow changed; it rereads it and updates the remaining batches.
 
 | File | Loaded by |
@@ -48,6 +49,6 @@ Paths are absolute. If your clone or home directory differs from `/home/abdullah
 
 ## Status
 
-One small proof run passed (2026-12-07), and it has since run on two real projects, including multi-batch UI work and review and acceptance sending work back. **Not yet run:** parallel writers, the quick/heavy check split, and the launch-first rule against announcing a dispatch without making it.
+One small proof run passed (2026-12-07), and it has since run on two real projects, including multi-batch UI work and review and acceptance sending work back. **Not yet run:** parallel writers, the quick/heavy check split, the stray-run guards, and the launch-first rule against announcing a dispatch without making it.
 
 Most rules are enforced by prompt only. T3 sets each child's model, starts it without the parent's history and waits for a child's own helpers; it does not enforce the test, snapshot, review or round-limit gates.

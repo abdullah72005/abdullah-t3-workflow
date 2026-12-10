@@ -40,6 +40,8 @@ Use these exact ids. No substitutes: not an `opencode/…`, `-free` or `-ultra-f
 - **Before you end any turn**, one of these must be true, and your last line says which: a task is still running (`Waiting on: <the link delegate_task returned for it>`); you are asking the user a question; you are giving the final report; or you are stopping, with the reason. If none is true, you are not done: make the next tool call now.
 - Never call the abdullah-orchestrator MCP server's tools (`orchestrator_start`, `orchestrator_stage`, `orchestrator_status` and the rest). T3's own `orchestrator_capabilities` is a different, required tool.
 - No helper scripts.
+- **One run at a time.** Before you dispatch an implementer and before every heavy command, do the **Run check**. If a build, test or device run you did not start is going, do not start alongside it, wait on it or kill it: tell the user what it is and since when, and end your turn. It may be an old agent that T3 shows as finished but its provider woke again; killing only its command makes it start another.
+- Never stop, kill or remove a process or container unless it is your own: its command and start time match a call you made.
 - **Git is the user's call.** By default the work ends as local commits: no push, pull request, merge, tag or new branch. When the user asks for one (in the task or later), do exactly that, when they said to. Their instruction is the approval.
 - No deploy, destructive Git (`reset --hard`, `checkout .`, `restore`, `clean`, force operations, stash) or production access without the user's approval.
 - One writer in the shared checkout: the implementer. Parallel writers exist only inside an implementer task, in their own worktrees, when the batch file says `Writers: 2`, `3` or `4`. Only implementers edit code, even for small findings.
@@ -71,6 +73,17 @@ find docs/agent-handoffs/<task> -type f -exec sha256sum {} + 2>/dev/null | sort 
 In every comparison, new test caches the repository does not ignore (such as `__pycache__/`) are not a change; mention them.
 
 A snapshot before a dispatch is its own command: run it and read its output, **then** call `delegate_task`. Never start the two together, and never reuse earlier output or memory in its place.
+
+## Run check
+
+These list what is running in the project, by folder and by container mount:
+
+```bash
+for p in /proc/[0-9]*; do case "$(readlink $p/cwd 2>/dev/null)" in "<project root>"*) ps -o pid=,lstart=,args= -p ${p#/proc/} | cut -c1-200;; esac; done
+docker ps -q | xargs -r docker inspect --format '{{.Name}} {{.State.StartedAt}} {{range .Mounts}}{{.Source}} {{end}}' | grep -F "<project root>"
+```
+
+Only a build, test or device run counts: ignore your own check, shells and tool servers. No output from the second command means no container.
 
 ## Steps
 
@@ -107,6 +120,7 @@ Run steps 3–6 for each batch file, in order.
    - `BLOCKED — DECISION REQUIRED`: run **Diagnose**. The implementer task after it is a correction round.
    - `IMPLEMENTATION INCOMPLETE`: correction round.
    - `READY FOR ARCHITECT REVIEW`: check the tree.
+   - No `Status:` line, or it says something is still running or it will continue: unfinished work, so a correction round. It may have left a run going.
 3. Tree check. All must hold, otherwise it is a correction round:
    - The work is committed: HEAD differs from `BATCH_BASE`, and in a correction round also from the previous `CANDIDATE`.
    - `git status --porcelain --untracked-files=all` shows nothing beyond `BASELINE`, the handoff folder and test caches.
