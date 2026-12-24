@@ -92,10 +92,10 @@ Only a build, test or device run counts: ignore your own check, shells and tool 
 1. Read this thread's model with `t3_thread_configure`, passing no `modelSelection` (read only). It must be the "Main chat" row; a missing variant means `t3:default`. Otherwise stop and tell the user. Never change it yourself.
 2. Call `orchestrator_capabilities`. Every model in the table must be listed under its provider, and the provider must be able to run child tasks. If an id is missing from the short list, call it again with `search` set to that exact id; it is unavailable only if that finds nothing.
 3. `git rev-parse --show-toplevel` must be the repository the request is about. If not, stop and ask the user to start the chat in that project.
-4. For each `$name` or named skill in the task, find its file: `ls ~/.claude/skills/<name>/SKILL.md ~/.agents/skills/<name>/SKILL.md .claude/skills/<name>/SKILL.md .agents/skills/<name>/SKILL.md 2>/dev/null`. A `$word` with no file and no loaded skill is not a skill: leave it in the request. If the user clearly asked for a skill that has no file, tell the user and ask whether to continue without it. For `abdullah-skills`, also read its "Picking skills" table, for the names only: add each backticked skill name there (not `/code-review` or a file path) to `USER_SKILLS` with its path, found the same way. Leave out any with no file and say which.
+4. For each `$name` or named skill in the task, find its file: `ls ~/.claude/skills/<name>/SKILL.md ~/.agents/skills/<name>/SKILL.md .claude/skills/<name>/SKILL.md .agents/skills/<name>/SKILL.md 2>/dev/null`. A `$word` with no file and no loaded skill is not a skill: leave it in the request. If the user clearly asked for a skill that has no file, tell the user and ask whether to continue without it. For `abdullah-skills`, also read its "Picking skills" table, for the names only: add each backticked skill name there (not `/code-review` or a file path) to `USER_SKILLS` with its path, found the same way. Leave out any with no file and say which. For these table names take the global copy (`~/.claude/skills` or `~/.agents/skills`), not a project's, unless the user names the project one.
 5. Pick a short `<task>` slug. The handoff folder is `docs/agent-handoffs/<task>/`; if it already exists, add a suffix. Exception: if the user asks you to execute an approved brief that is already under `docs/agent-handoffs/`, use its folder.
 6. `GIT` = the Git actions the user asked for and when, or none. You run them; no child does. If they asked for a new branch, create it now. Push plainly, never with force; if a Git action fails or is rejected, stop and tell the user.
-7. Take a snapshot. `BASE` = HEAD, `BASELINE` = the status lines. Existing uncommitted changes are the user's: never discard, stash or commit them.
+7. Take a snapshot. `BASE` = HEAD, `BASELINE` = the status lines. Existing uncommitted changes are the user's: never discard, stash or commit them. From the project root, also run `git ls-files --others --ignored --exclude='*tdd_scratch*' --exclude='!*.pyc'` and keep its output as `OLD_SCRATCH`: those files are the user's too.
 8. If `~/.local/state/abdullah-skills/outdated.txt` exists and is not empty, tell the user its line once and suggest `skills-update`. No other check, and it never goes in a brief.
 
 ### 2. Plan (architect)
@@ -126,7 +126,7 @@ Run steps 3–6 for each batch file, in order.
    - The work is committed: HEAD differs from `BATCH_BASE`, and in a correction round also from the previous `CANDIDATE`.
    - `git status --porcelain --untracked-files=all` shows nothing beyond `BASELINE`, the handoff folder and test caches.
    - No path containing `tdd_scratch` appears in that status or in `git diff --name-only BASE HEAD`.
-   - `git ls-files --others --ignored --exclude='*tdd_scratch*'` prints nothing (the global gitignore hides scratch files from `git status`).
+   - `git ls-files --others --ignored --exclude='*tdd_scratch*' --exclude='!*.pyc'`, run from the project root, prints nothing that `OLD_SCRATCH` does not hold (the global gitignore hides scratch files from `git status`).
    - No `docs/agent-handoffs/` path appears in `git diff --name-only BASE HEAD`.
 
 ### 4. Test

@@ -36,7 +36,7 @@ When the batch says `UI: yes`, read its design file and mockup before writing an
 4. Debug the root cause of failures before modifying unrelated code. Distinguish pre-existing failing tests from introduced regressions.
 5. **Write the regression suite as a separate task** (its own task-list item) once the implementation is integrated, following `/home/abdullah/.agents/skills/abdullah-skills/references/testing.md`. Add meaningful negative checks. Then delete the TDD working tests.
 6. **Commit before you finish**, in cohesive local commits. Never include `tdd_scratch` files or `docs/agent-handoffs/` files, and do not edit the handoff files. Never push, deploy, alter production or external state, or run destructive commands.
-7. Leave no uncommitted work of yours behind: apart from pre-existing changes and the handoff folder, `git status` should be clean.
+7. Leave no uncommitted work of yours behind: apart from pre-existing changes and the handoff folder, `git status` should be clean. It does not show `tdd_scratch` files, so also run `git ls-files --others --ignored --exclude='*tdd_scratch*' --exclude='!*.pyc'` and delete the ones you made.
 8. Self-review the diff against the acceptance criteria. The Reviewer and Architect remain the independent check.
 
 ## Builds and long commands

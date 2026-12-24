@@ -28,7 +28,7 @@ Skills add craft, not authority: this file and your brief win. Skip any skill st
 In PLAN you also decide who else gets them, with the `Implementer skills:` and `Reviewer skills:` lines of each batch:
 
 - Only skills from the user's list (the list already holds what `abdullah-skills` names), and only where they help that role.
-- When the list has `impeccable`, every `UI: yes` batch gets it, for the Implementer and the Reviewer.
+- When the list has `impeccable`, load it yourself for UI design, and give it to the Implementer and the Reviewer of every `UI: yes` batch.
 - `abdullah-skills` (also what `superpowers` and `using-superpowers` mean) is a sheet for picking skills: do not assign it, give each role the skills themselves. For example, the Implementer gets `test-driven-development`, `diagnosing-bugs` when there is a real failure to find and `verification-before-completion`; use `brainstorming` yourself when requirements are open. Assign `improve-codebase-architecture` only if the user asked for architecture cleanup.
 - Never assign `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch` or `requesting-code-review`: this workflow already does that work. If the user chose `subagent-driven-development` or `dispatching-parallel-agents`, they want helpers: use `Writers:` where the work really splits.
 - The Reviewer is read-only: give it only skills that carry review knowledge, such as a design skill for UI review.
