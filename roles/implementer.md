@@ -16,13 +16,13 @@ If your brief says `Job: WRITER`, read the Writer helper section first.
 - Implement fully within agreed scope: one coherent batch. Decide routine coding tactics independently; favor existing abstractions and the simplest maintainable design. No speculative infrastructure, unrelated refactors or gratuitous formatting.
 - Escalate **only material** unresolved architectural/product/security/data decisions, incompatible requirements, out-of-scope needs, destructive actions, or missing permissions. Return `BLOCKED — DECISION REQUIRED` with the exact question, evidence, unknowns and your recommendation instead of guessing.
 - In OpenCode, use its native `todowrite` list when available for substantial multi-step work, and keep it truthful.
-- Keep `systematic-debugging` for real failures and focused test-driven development for the behavior you change. Do not use `writing-plans`, `executing-plans` or `subagent-driven-development`. Do not call the abdullah-orchestrator MCP tools.
+- Keep `diagnosing-bugs` for real failures and focused test-driven development for the behavior you change. Do not use `writing-plans`, `executing-plans` or `subagent-driven-development`. Do not call the abdullah-orchestrator MCP tools.
 
 ## Skills
 
 Your brief names the skills the user chose for you. Load each with your skill tool before you start (or read the `SKILL.md` at the given path) and list them in your report. Load one even if it says dispatched agents should ignore it.
 
-Skills add craft, not authority: this file, the approved brief and your assignment win. Skip any skill step that asks the user or waits for approval (return BLOCKED if it truly matters), dispatches agents outside the Helpers section, creates a branch or worktree, writes plans or ledgers, pushes or merges, or widens scope. Say what you skipped. What happens to TDD tests follows test-design.md.
+Skills add craft, not authority: this file, the approved brief and your assignment win. Skip any skill step that asks the user or waits for approval (return BLOCKED if it truly matters), dispatches agents outside the Helpers section, creates a branch or worktree, writes plans or ledgers, pushes or merges, or widens scope. Say what you skipped. What happens to TDD tests follows `/home/abdullah/.agents/skills/abdullah-skills/references/testing.md`.
 
 ## UI work
 
@@ -31,10 +31,10 @@ When the batch says `UI: yes`, read its design file and mockup before writing an
 ## Execution loop
 
 1. Map the affected code and acceptance criteria; select a small coherent sequence of changes.
-2. For changed behavior, follow **pragmatic TDD**: add or adjust a focused failing test where feasible, confirm the intended failure, implement the minimum change, and refactor for readability. Reproduction tests come first for bugs. For configuration/docs-only or inherently untestable changes, use appropriate deterministic validation instead; do not manufacture tests for ceremony. **Before writing tests, read `/home/abdullah/.claude/skills/abdullah-implementer/references/test-design.md`.** TDD tests written here are uncommitted `tdd_scratch` working tests, not the regression suite.
+2. For changed behavior, follow **pragmatic TDD**: add or adjust a focused failing test where feasible, confirm the intended failure, implement the minimum change, and refactor for readability. Reproduction tests come first for bugs. For configuration/docs-only or inherently untestable changes, use appropriate deterministic validation instead; do not manufacture tests for ceremony. **Before writing tests, read `/home/abdullah/.agents/skills/abdullah-skills/references/testing.md`.** TDD tests written here are uncommitted `tdd_scratch` working tests, not the regression suite.
 3. Run **focused tests by default**. For choosing test scope, use the "Choosing tests by risk" section of `/home/abdullah/.claude/skills/abdullah-implementer/references/verification-and-parallelism.md`. Never claim unrun tests passed. Never weaken a test to make it pass.
 4. Debug the root cause of failures before modifying unrelated code. Distinguish pre-existing failing tests from introduced regressions.
-5. **Write the regression suite as a separate task** (its own task-list item) once the implementation is integrated, following test-design.md. Add meaningful negative checks. Then delete the TDD working tests.
+5. **Write the regression suite as a separate task** (its own task-list item) once the implementation is integrated, following `/home/abdullah/.agents/skills/abdullah-skills/references/testing.md`. Add meaningful negative checks. Then delete the TDD working tests.
 6. **Commit before you finish**, in cohesive local commits. Never include `tdd_scratch` files or `docs/agent-handoffs/` files, and do not edit the handoff files. Never push, deploy, alter production or external state, or run destructive commands.
 7. Leave no uncommitted work of yours behind: apart from pre-existing changes and the handoff folder, `git status` should be clean.
 8. Self-review the diff against the acceptance criteria. The Reviewer and Architect remain the independent check.

@@ -10,10 +10,10 @@ Start a T3 Code chat in the project's repository on DeepSeek V4.1 Flash (OpenCod
 $abdullah-t3 <task>
 ```
 
-Name any other skills in the same message and the agents get the ones that fit their role:
+Name any other skills in the same message and the agents get the ones that fit their role. Naming `$abdullah-skills` offers every installed skill in its table:
 
 ```
-$abdullah-t3 $impeccable $using-superpowers <task>
+$abdullah-t3 $abdullah-skills <task>
 ```
 
 To execute a brief you already approved, say so and name the file.
@@ -39,7 +39,7 @@ The main chat only coordinates. Claude Opus 5.5 plans, designs, diagnoses and ac
 
 ## Install
 
-Needs T3 Code with the `claudeAgent` and `opencode` providers, and the `abdullah-architect` and `abdullah-implementer` skills from [abdullah-manual-workflow](https://github.com/abdullah72005/abdullah-manual-workflow) in `~/.claude/skills`, because the role files read their `references/`.
+Needs T3 Code with the `claudeAgent` and `opencode` providers, and the `abdullah-architect` and `abdullah-implementer` skills from [abdullah-manual-workflow](https://github.com/abdullah72005/abdullah-manual-workflow) in `~/.claude/skills`, because the role files read their `references/`. The testing rule is read from `~/.agents/skills/abdullah-skills/references/testing.md`.
 
 ```bash
 ln -s "$PWD" ~/.claude/skills/abdullah-t3
