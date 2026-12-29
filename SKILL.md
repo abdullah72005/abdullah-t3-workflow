@@ -39,7 +39,7 @@ Use these exact ids. No substitutes: not an `opencode/…`, `-free` or `-ultra-f
 - **Launch first, talk second.** Call `delegate_task` as soon as the brief is ready, with no text announcing it: text with no tool call ends your turn, and then nothing was launched. Say a task is dispatched only after the call returned, with the link from **that** result.
 - **Before you end any turn**, one of these must be true, and your last line says which: a task is still running (`Waiting on: <the link delegate_task returned for it>`); you are asking the user a question; you are giving the final report; or you are stopping, with the reason. If none is true, you are not done: make the next tool call now.
 - Never call the abdullah-orchestrator MCP server's tools (`orchestrator_start`, `orchestrator_stage`, `orchestrator_status` and the rest). T3's own `orchestrator_capabilities` is a different, required tool.
-- No helper scripts.
+- No helper scripts. Planning throwaways in the handoff folder's `spike/` are fine.
 - **One run at a time.** Before you dispatch an implementer and before every heavy command, do the **Run check**. If a build, test or device run you did not start is going, do not start alongside it, wait on it or kill it: tell the user what it is and since when, and end your turn. It may be an old agent that T3 shows as finished but its provider woke again; killing only its command makes it start another.
 - Never stop, kill or remove a process or container unless it is your own: its command and start time match a call you made.
 - **Git is the user's call.** By default the work ends as local commits: no push, pull request, merge, tag or new branch. When the user asks for one (in the task or later), do exactly that, when they said to. Their instruction is the approval.
@@ -185,7 +185,7 @@ If there was more than one batch: run every distinct test command of all batches
 
 After the verdict on the whole task, run any `GIT` action due at the end.
 
-Final message: delivered behavior; commit range; each test command and exit code; the architect's verdict; limitations (including a skipped review and any existing uncommitted changes); **what only the user can check** (a visual check that was not done, real devices, external services, production); screenshots and mockup links; child thread links. State what was pushed or opened, or that nothing was, and that the handoff files are left uncommitted.
+Final message: delivered behavior; commit range; each test command and exit code; the architect's verdict and its live proof line; limitations (including a skipped review and any existing uncommitted changes); **what only the user can check** (a visual check that was not done, real devices, external services, production); screenshots and mockup links; child thread links. State what was pushed or opened, or that nothing was, and that the handoff files are left uncommitted.
 
 ### If the user changes something mid-run
 
