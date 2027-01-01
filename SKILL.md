@@ -183,6 +183,8 @@ Never waive a failing test or finding to stay under the limit.
 
 If there was more than one batch: run every distinct test command of all batches once at the final HEAD (as in step 4, heavy ones last), then dispatch one new architect task with the ACCEPT brief and `Job: FINAL INTEGRATION ACCEPT` over `BASE..HEAD`.
 
+**Noticed, not fixed:** add what this run saw and left (deferred findings, problems the base already has) to `docs/agent-handoffs/noticed.md`, one line each: date, task, path, problem. Read the file first: when a new line shares its cause with older ones, tell the user and recommend fixing the cause.
+
 After the verdict on the whole task, run any `GIT` action due at the end.
 
 Final message: delivered behavior; commit range; each test command and exit code; the architect's verdict and its live proof line; limitations (including a skipped review and any existing uncommitted changes); **what only the user can check** (a visual check that was not done, real devices, external services, production); screenshots and mockup links; child thread links. State what was pushed or opened, or that nothing was, and that the handoff files are left uncommitted.
